@@ -7,7 +7,7 @@ const meta: Meta = {
   parameters: {
     docs: {
       description: {
-        component: '`<vox-grid>` is a responsive CSS-grid container. Columns auto-fit to the `min` width by default; `cols` fixes the count.',
+        component: '`<vox-grid>` is a responsive CSS-grid container. Columns auto-fit to the `min` width by default; `cols` fixes the count, and `cols` with `min` caps the count while still stacking on narrow screens.',
       },
     },
   },
@@ -22,6 +22,16 @@ export const Default: Story = {
     <vox-card heading="Auto-fit A">Resizes with the viewport.</vox-card>
     <vox-card heading="Auto-fit B">Resizes with the viewport.</vox-card>
     <vox-card heading="Auto-fit C">Resizes with the viewport.</vox-card>
+  </vox-grid>
+</div>`,
+};
+
+export const CappedColumns: Story = {
+  render: () => html`<div style="margin: 1rem 0;">
+  <vox-grid cols="3" min="240px">
+    <vox-card heading="Capped A">Up to three across, never narrower than 240px.</vox-card>
+    <vox-card heading="Capped B">Up to three across, never narrower than 240px.</vox-card>
+    <vox-card heading="Capped C">Up to three across, never narrower than 240px.</vox-card>
   </vox-grid>
 </div>`,
 };
