@@ -65,6 +65,7 @@ Each component's own page documents these alongside the rest of its API. Collect
 | | `required-message` | `Please select a file.` |
 | [Header](/components/header/) | `nav-label` | `Main` |
 | | `menu-label` / `close-menu-label` | `Open menu` / `Close menu` |
+| [Link Hub](/components/link-hub/) | `new-tab-label` | `(opens in a new tab)` |
 | [Loading Indicator](/components/loader/) | `label` | `Loading` |
 | [Pagination](/components/pagination/) | `label` | `Pagination` |
 | [Radio Input](/components/radio/) | `required-message` | `Please select an option.` |

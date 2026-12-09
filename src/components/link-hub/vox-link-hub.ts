@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 
 /**
  * A grid of prominent links with descriptions, for hub/landing pages.
@@ -24,6 +25,10 @@ export class VoxLinkHub extends LitElement {
 /**
  * One link in a `<vox-link-hub>`.
  *
+ * Set `target="_blank"` to open the link in a new tab. The item then adds
+ * `rel="noreferrer"` (unless `rel` is set), swaps the arrow for an
+ * external-link icon, and tells screen readers via `new-tab-label`.
+ *
  * @slot - Short description under the link title.
  * @slot icon - Optional icon before the heading, e.g. `<vox-icon>`.
  */
@@ -31,6 +36,9 @@ export class VoxLinkHub extends LitElement {
 export class VoxLinkHubItem extends LitElement {
   @property() href = '#';
   @property() heading = '';
+  @property() target?: string;
+  @property() rel?: string;
+  @property({ attribute: 'new-tab-label' }) newTabLabel = '(opens in a new tab)';
 
   static styles = css`
     :host {
@@ -48,6 +56,7 @@ export class VoxLinkHubItem extends LitElement {
     }
 
     a {
+      position: relative;
       display: block;
       height: 100%;
       box-sizing: border-box;
@@ -99,6 +108,32 @@ export class VoxLinkHubItem extends LitElement {
       transform: scaleX(-1) translateX(3px);
     }
 
+    /* The external-link icon points "out", not "onward", so it isn't
+       mirrored in RTL and nudges diagonally on hover. */
+    .heading svg.external,
+    :host(:dir(rtl)) .heading svg.external {
+      transform: none;
+    }
+    a:hover .heading svg.external,
+    :host(:dir(rtl)) a:hover .heading svg.external {
+      transform: translate(2px, -2px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .heading svg {
+        transition: none;
+      }
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
     .body {
       margin-top: var(--vox-space-1);
       font-size: 14px;
@@ -116,17 +151,28 @@ export class VoxLinkHubItem extends LitElement {
   }
 
   render() {
+    const newTab = this.target === '_blank';
+    const rel = this.rel ?? (newTab ? 'noreferrer' : undefined);
+    const icon = newTab
+      ? html`<svg class="external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+          <path d="M15 3h6v6" />
+          <path d="M10 14 21 3" />
+        </svg>`
+      : html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14" />
+          <path d="m13 6 6 6-6 6" />
+        </svg>`;
+
     return html`
-      <a href=${this.href}>
+      <a href=${this.href} target=${ifDefined(this.target)} rel=${ifDefined(rel)}>
         <span class="heading">
           <span class="icon ${this.hasIcon ? 'has-icon' : ''}" aria-hidden="true">
             <slot name="icon" @slotchange=${this.handleIconSlotChange}></slot>
           </span>
           ${this.heading}
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14" />
-            <path d="m13 6 6 6-6 6" />
-          </svg>
+          ${newTab ? html`<span class="visually-hidden"> ${this.newTabLabel}</span>` : ''}
+          ${icon}
         </span>
         <span class="body"><slot></slot></span>
       </a>

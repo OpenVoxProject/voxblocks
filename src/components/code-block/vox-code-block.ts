@@ -196,7 +196,7 @@ export class VoxCodeBlock extends LitElement {
       inset-inline-start: 0;
       width: 2.5ch;
       text-align: end;
-      color: var(--vox-color-text-3);
+      color: var(--vox-color-text-2);
       user-select: none;
     }
 
