@@ -54,7 +54,7 @@ export class VoxTimelineItem extends LitElement {
       width: 12px;
       height: 12px;
       border-radius: 50%;
-      background-color: var(--vox-color-brand-3);
+      background-color: var(--vox-color-accent-3);
       border: 2px solid var(--vox-color-bg);
     }
 

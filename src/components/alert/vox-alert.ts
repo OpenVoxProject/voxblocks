@@ -69,14 +69,14 @@ export class VoxAlert extends LitElement {
     }
 
     .info {
-      background-color: var(--vox-color-brand-soft);
-      border-color: var(--vox-color-brand-1);
+      background-color: var(--vox-color-info-soft);
+      border-color: var(--vox-color-info-1);
     }
     .info .heading {
-      color: var(--vox-color-brand-1);
+      color: var(--vox-color-info-1);
     }
     .info .icon {
-      color: var(--vox-color-brand-1);
+      color: var(--vox-color-info-1);
     }
 
     .success {

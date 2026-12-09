@@ -21,7 +21,7 @@ export class VoxStat extends LitElement {
       font-size: 40px;
       font-weight: 700;
       line-height: 1.1;
-      color: var(--vox-color-brand-1);
+      color: var(--vox-color-accent-1);
     }
 
     .label {

@@ -22,7 +22,7 @@ export class VoxQuote extends LitElement {
     blockquote {
       margin: 0;
       padding-inline-start: var(--vox-space-6);
-      border-inline-start: 4px solid var(--vox-color-brand-3);
+      border-inline-start: 4px solid var(--vox-color-accent-3);
     }
 
     .text {

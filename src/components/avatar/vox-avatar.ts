@@ -24,8 +24,8 @@ export class VoxAvatar extends LitElement {
       justify-content: center;
       overflow: hidden;
       border-radius: 50%;
-      background-color: var(--vox-color-brand-soft);
-      color: var(--vox-color-brand-1);
+      background-color: var(--vox-color-accent-soft);
+      color: var(--vox-color-accent-1);
       font-family: var(--vox-font-family-base);
       font-weight: 600;
       user-select: none;

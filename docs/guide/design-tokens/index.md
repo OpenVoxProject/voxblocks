@@ -8,6 +8,8 @@ All colors, fonts, spacing, and radii are CSS custom properties defined in `voxb
 
 The default palette, "Deep Teal," is an OpenVox-specific identity rather than a copy of any one site's theme — an analogous blue-green family chosen because it holds up well under red-green colorblindness, the most common form.
 
+A cobalt **accent** adds a second hue. It is used automatically for decorative identity — hero eyebrows, stat values, timeline markers, quote rules, avatars, calendar-tile months, the CTA band surface, and info alerts and callouts — while brand teal stays the color of anything interactive or stateful (links, buttons, focus rings, the current page, checked controls). For a single-color look, set the accent tokens to your brand values.
+
 ## Color
 
 | Token | Purpose |
@@ -16,6 +18,11 @@ The default palette, "Deep Teal," is an OpenVox-specific identity rather than a 
 | `--vox-color-brand-2` | Brand hover states |
 | `--vox-color-brand-3` | Solid brand fills (buttons) |
 | `--vox-color-brand-soft` | Subtle brand backgrounds |
+| `--vox-color-accent-1` | Accent text (eyebrows, stat values) |
+| `--vox-color-accent-2` | Accent hover states |
+| `--vox-color-accent-3` | Solid accent fills (markers, calendar months); white text passes AA |
+| `--vox-color-accent-soft` | Subtle accent backgrounds (CTA band, avatars) |
+| `--vox-color-info-1` / `-soft` | Info; points at the accent tokens by default |
 | `--vox-color-tip-1` / `-soft` | Success / tip |
 | `--vox-color-warning-1` / `-soft` | Warning |
 | `--vox-color-danger-1/2/3` / `-soft` | Danger / destructive |

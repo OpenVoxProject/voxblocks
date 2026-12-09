@@ -21,7 +21,7 @@ export class VoxCtaBand extends LitElement {
     .band {
       text-align: center;
       padding: var(--vox-space-8);
-      background-color: var(--vox-color-bg-soft);
+      background-color: var(--vox-color-accent-soft);
       border-radius: var(--vox-radius-lg);
     }
 

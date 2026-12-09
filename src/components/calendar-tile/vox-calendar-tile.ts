@@ -33,7 +33,7 @@ export class VoxCalendarTile extends LitElement {
     .month {
       align-self: stretch;
       padding: 2px var(--vox-space-2);
-      background-color: var(--vox-color-brand-3);
+      background-color: var(--vox-color-accent-3);
       color: var(--vox-color-text-inverse);
       font-size: 11px;
       font-weight: 700;
