@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 
 /**
  * A call-to-action link with a trailing arrow that nudges on hover.
@@ -10,6 +11,7 @@ import { customElement, property } from 'lit/decorators.js';
 export class VoxCta extends LitElement {
   @property() href = '#';
   @property() target?: string;
+  @property() rel?: string;
 
   static styles = css`
     :host {
@@ -63,8 +65,9 @@ export class VoxCta extends LitElement {
   `;
 
   render() {
+    const rel = this.rel ?? (this.target === '_blank' ? 'noreferrer' : undefined);
     return html`
-      <a href=${this.href} target=${this.target ?? ''}>
+      <a href=${this.href} target=${ifDefined(this.target)} rel=${ifDefined(rel)}>
         <slot></slot>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 12h14" />

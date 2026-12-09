@@ -19,4 +19,5 @@ title: "Call to Action"
 | Attribute | Type | Default | Description |
 | --- | --- | --- | --- |
 | `href` | `string` | `#` | Link destination |
-| `target` | `string` | — | Link target |
+| `target` | `string` | — | Link target (adds `rel="noreferrer"` for `_blank`) |
+| `rel` | `string` | — | Link relationship; overrides the `_blank` default |
