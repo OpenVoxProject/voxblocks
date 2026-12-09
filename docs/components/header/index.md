@@ -24,6 +24,13 @@ title: "Header"
 &lt;/vox-header&gt;
 </vox-code-block>
 
+## Responsive behavior
+
+The nav links and actions collapse behind a menu button as soon as they no
+longer fit on one row beside the brand, so a long nav never wraps onto a second
+line. At 768px and below the header always collapses, the same breakpoint
+`<vox-sidenav>` uses, so the two switch to mobile mode together.
+
 ## API
 
 | Attribute | Type | Default | Description |

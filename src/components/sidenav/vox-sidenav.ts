@@ -6,8 +6,9 @@ import { ICON_PATHS } from '../icon/icon-paths.js';
 /**
  * A vertical section navigation, in the style of the OpenVox docs sidebar.
  * Below 768px, collapses behind a toggle button — the same breakpoint and
- * pattern `vox-header` uses for its own nav, so a page's top nav and side
- * nav switch to mobile mode together.
+ * pattern `vox-header` uses for its own nav (the header can also collapse
+ * earlier if its links don't fit), so a page's top nav and side nav switch
+ * to mobile mode together.
  *
  * ```html
  * <vox-sidenav>
