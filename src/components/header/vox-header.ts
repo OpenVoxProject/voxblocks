@@ -5,8 +5,9 @@ import { ICON_PATHS } from '../icon/icon-paths.js';
 /**
  * A site header with brand, primary navigation, and an actions area.
  * Nav entries are plain links; mark the current page with
- * `aria-current="page"`. Below 768px, nav and actions collapse behind a
- * menu button.
+ * `aria-current="page"`. Nav and actions collapse behind a menu button
+ * whenever they no longer fit on one row beside the brand, and always at
+ * 768px and below (the same breakpoint `vox-sidenav` uses).
  *
  * @slot logo - Brand mark shown before the site title.
  * @slot - Navigation links.
@@ -31,12 +32,31 @@ export class VoxHeader extends LitElement {
 
   @state() private mobileOpen = false;
 
+  /** True when nav and actions are hidden behind the menu button. */
+  @state() private collapsed = false;
+
+  private resizeObserver?: ResizeObserver;
+  private narrowQuery?: MediaQueryList;
+  private lastWidth = -1;
+
   static styles = css`
     :host {
       display: block;
+      position: relative;
       font-family: var(--vox-font-family-base);
       background-color: var(--vox-color-bg);
       border-bottom: 1px solid var(--vox-color-divider);
+    }
+
+    /* Tracks the host's width with a fixed zero height, so the observer
+       watching it never fires because the header itself got taller. */
+    .sizer {
+      position: absolute;
+      inset-inline: 0;
+      top: 0;
+      height: 0;
+      visibility: hidden;
+      pointer-events: none;
     }
 
     .header {
@@ -129,36 +149,49 @@ export class VoxHeader extends LitElement {
       gap: var(--vox-space-3);
     }
 
-    @media (max-width: 768px) {
-      .menu-toggle {
-        display: inline-flex;
-      }
+    /* Lays everything out on a single row so measure() can tell whether
+       it fits. Applied only for the length of one synchronous layout read. */
+    .header.measuring,
+    .header.measuring nav,
+    .header.measuring .actions {
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
 
-      .nav-wrap {
-        display: none;
-        width: 100%;
-      }
+    .header.measuring > *,
+    .header.measuring nav,
+    .header.measuring .actions {
+      flex: none;
+    }
 
-      .nav-wrap.open {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: var(--vox-space-4);
-        margin-top: var(--vox-space-3);
-        padding-top: var(--vox-space-4);
-        border-top: 1px solid var(--vox-color-divider);
-      }
+    .header.collapsed .menu-toggle {
+      display: inline-flex;
+    }
 
-      nav {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: var(--vox-space-3);
-      }
+    .header.collapsed .nav-wrap {
+      display: none;
+      width: 100%;
+    }
 
-      .actions {
-        flex-direction: column;
-        align-items: stretch;
-      }
+    .header.collapsed .nav-wrap.open {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--vox-space-4);
+      margin-top: var(--vox-space-3);
+      padding-top: var(--vox-space-4);
+      border-top: 1px solid var(--vox-color-divider);
+    }
+
+    .header.collapsed nav {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--vox-space-3);
+    }
+
+    .header.collapsed .actions {
+      flex-direction: column;
+      align-items: stretch;
     }
   `;
 
@@ -167,10 +200,24 @@ export class VoxHeader extends LitElement {
     document.addEventListener('click', this.handleOutsideClick);
     this.addEventListener('keydown', this.handleKeydown);
     this.addEventListener('focusout', this.handleFocusOut);
+    this.narrowQuery = window.matchMedia('(max-width: 768px)');
+    this.narrowQuery.addEventListener('change', this.remeasure);
+    document.fonts?.ready.then(this.remeasure);
+  }
+
+  firstUpdated() {
+    const sizer = this.renderRoot.querySelector('.sizer');
+    if (!sizer) return;
+    this.resizeObserver = new ResizeObserver(this.handleResize);
+    this.resizeObserver.observe(sizer);
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = undefined;
+    this.narrowQuery?.removeEventListener('change', this.remeasure);
+    this.lastWidth = -1;
     document.removeEventListener('click', this.handleOutsideClick);
     this.removeEventListener('keydown', this.handleKeydown);
     this.removeEventListener('focusout', this.handleFocusOut);
@@ -197,6 +244,55 @@ export class VoxHeader extends LitElement {
     }
   };
 
+  private handleResize = (entries: ResizeObserverEntry[]) => {
+    const width = entries[entries.length - 1].contentRect.width;
+    if (width === this.lastWidth) return;
+    this.lastWidth = width;
+    this.measure();
+  };
+
+  /** Re-check fit after content or fonts change; the width hasn't. */
+  private remeasure = () => {
+    if (this.isConnected) this.measure();
+  };
+
+  /**
+   * Decide whether to collapse. Temporarily lays the header out expanded on
+   * a single row, reads whether it overflows, and restores the classes, all
+   * before the browser paints, so the trial layout is never seen.
+   */
+  private measure() {
+    const header = this.renderRoot.querySelector<HTMLElement>('.header');
+    if (!header) return;
+
+    let collapse = this.narrowQuery?.matches ?? false;
+    if (!collapse) {
+      const wasCollapsed = header.classList.contains('collapsed');
+      header.classList.remove('collapsed');
+      header.classList.add('measuring');
+
+      const style = getComputedStyle(header);
+      const available =
+        header.clientWidth -
+        parseFloat(style.paddingInlineStart) -
+        parseFloat(style.paddingInlineEnd);
+      const brand = header.querySelector('.brand')!.getBoundingClientRect();
+      const nav = header.querySelector('nav')!.getBoundingClientRect();
+      const actions = header.querySelector('.actions')!.getBoundingClientRect();
+      const used =
+        Math.max(brand.right, nav.right, actions.right) -
+        Math.min(brand.left, nav.left, actions.left);
+      // Half a pixel of slack absorbs sub-pixel rounding.
+      collapse = used > available + 0.5;
+
+      header.classList.remove('measuring');
+      header.classList.toggle('collapsed', wasCollapsed);
+    }
+
+    this.collapsed = collapse;
+    if (!collapse) this.mobileOpen = false;
+  }
+
   private toggleMobileMenu = () => {
     this.mobileOpen = !this.mobileOpen;
   };
@@ -207,7 +303,8 @@ export class VoxHeader extends LitElement {
 
   render() {
     return html`
-      <header class="header">
+      <div class="sizer" aria-hidden="true"></div>
+      <header class="header${this.collapsed ? ' collapsed' : ''}">
         <a class="brand" href=${this.href}>
           <slot name="logo"></slot>
           ${this.siteTitle ? html`<span>${this.siteTitle}</span>` : nothing}
@@ -235,10 +332,13 @@ export class VoxHeader extends LitElement {
         </button>
         <div id="nav-wrap" class="nav-wrap${this.mobileOpen ? ' open' : ''}">
           <nav aria-label=${this.navLabel}>
-            <slot @click=${this.closeMobileMenu}></slot>
+            <slot
+              @click=${this.closeMobileMenu}
+              @slotchange=${this.remeasure}
+            ></slot>
           </nav>
           <div class="actions">
-            <slot name="actions"></slot>
+            <slot name="actions" @slotchange=${this.remeasure}></slot>
           </div>
         </div>
       </header>
