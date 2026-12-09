@@ -1,7 +1,7 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
-export type BadgeVariant = 'brand' | 'tip' | 'warning' | 'danger' | 'neutral';
+export type BadgeVariant = 'brand' | 'accent' | 'tip' | 'warning' | 'danger' | 'neutral';
 
 /**
  * A small status pill, e.g. for version labels or deprecation notices.
@@ -32,6 +32,11 @@ export class VoxBadge extends LitElement {
     .brand {
       background-color: var(--vox-color-brand-soft);
       color: var(--vox-color-brand-1);
+    }
+
+    .accent {
+      background-color: var(--vox-color-accent-soft);
+      color: var(--vox-color-accent-1);
     }
 
     .tip {

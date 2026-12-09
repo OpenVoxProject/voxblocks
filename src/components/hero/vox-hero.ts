@@ -30,7 +30,7 @@ export class VoxHero extends LitElement {
       font-weight: 600;
       letter-spacing: 0.05em;
       text-transform: uppercase;
-      color: var(--vox-color-brand-1);
+      color: var(--vox-color-accent-1);
     }
 
     .heading {

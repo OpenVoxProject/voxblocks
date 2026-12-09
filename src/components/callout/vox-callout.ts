@@ -68,13 +68,13 @@ export class VoxCallout extends LitElement {
     }
 
     .info {
-      background-color: var(--vox-color-bg-soft);
+      background-color: var(--vox-color-info-soft);
     }
     .info .heading {
-      color: var(--vox-color-text-1);
+      color: var(--vox-color-info-1);
     }
     .info .icon {
-      color: var(--vox-color-text-1);
+      color: var(--vox-color-info-1);
     }
 
     .tip {

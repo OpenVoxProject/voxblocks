@@ -12,6 +12,15 @@
  * dropped into that site will look distinct from its current default
  * styling until/unless that site adopts the same palette.
  *
+ * Cobalt is the accent: a second, cooler hue for decorative identity
+ * (hero eyebrows, stat values, timeline markers, quote rules, avatars,
+ * the CTA band surface, info alerts and callouts). Brand teal stays the
+ * color of anything interactive or stateful — links, buttons, focus,
+ * the current page, checked controls — so color keeps meaning "you can
+ * act on this". Components read the accent tokens directly, so a site
+ * that wants a one-color look sets the accent tokens to its brand
+ * values.
+ *
  * Dark mode activates on `.dark` (VitePress convention) or
  * `[data-vox-theme="dark"]` on any ancestor (usually <html>).
  *
@@ -29,7 +38,17 @@
   --vox-color-brand-3: #106b66;
   --vox-color-brand-soft: rgba(16, 107, 102, 0.14);
 
-  /* Semantic */
+  /* Accent (cobalt) — 1: text, 2: hover, 3: solid fills */
+  --vox-color-accent-1: #2647a1;
+  --vox-color-accent-2: #1d377e;
+  --vox-color-accent-3: #3e66d2;
+  --vox-color-accent-soft: rgba(62, 102, 210, 0.12);
+
+  /* Semantic. Info is the accent hue, so it gets its own token name for
+     intent but re-points here (and under dark) rather than adding a
+     fifth hue that would sit too close to cobalt. */
+  --vox-color-info-1: var(--vox-color-accent-1);
+  --vox-color-info-soft: var(--vox-color-accent-soft);
   --vox-color-tip-1: #18794e;
   --vox-color-tip-soft: rgba(16, 185, 129, 0.14);
   --vox-color-warning-1: #915930;
@@ -116,6 +135,14 @@
   --vox-color-brand-3: #0e7267;
   --vox-color-brand-soft: rgba(127, 216, 207, 0.16);
 
+  --vox-color-accent-1: #a7b7e4;
+  --vox-color-accent-2: #d0d7ec;
+  --vox-color-accent-3: #3e66d2;
+  --vox-color-accent-soft: rgba(167, 183, 228, 0.16);
+
+  --vox-color-info-1: var(--vox-color-accent-1);
+  --vox-color-info-soft: var(--vox-color-accent-soft);
+
   --vox-color-tip-1: #3dd68c;
   --vox-color-tip-soft: rgba(16, 185, 129, 0.16);
   --vox-color-warning-1: #f9b44e;
@@ -176,7 +203,7 @@ body {
  * document level, which in a site like the VitePress docs also includes
  * that site's own pre-existing chrome (nav bar, sidebar, home hero) — a
  * blanket `a` rule reaches those too and forces an underline onto
- * navigation that was never supposed to have one. Scoping to these five
+ * navigation that was never supposed to have one. Scoping to these
  * components (plus the opt-in `.vox-prose` utility, see utilities.css)
  * keeps this to content a site actually handed to VoxBlocks.
  */
@@ -184,7 +211,9 @@ vox-hero a,
 vox-alert a,
 vox-callout a,
 vox-dialog a,
-vox-accordion-item a {
+vox-accordion-item a,
+vox-cta-band a,
+vox-billboard a {
   color: var(--vox-color-brand-1);
   text-decoration: underline;
 }
@@ -193,6 +222,8 @@ vox-hero a:hover,
 vox-alert a:hover,
 vox-callout a:hover,
 vox-dialog a:hover,
-vox-accordion-item a:hover {
+vox-accordion-item a:hover,
+vox-cta-band a:hover,
+vox-billboard a:hover {
   color: var(--vox-color-brand-2);
 }

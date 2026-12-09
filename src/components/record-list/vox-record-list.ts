@@ -22,7 +22,13 @@ export class VoxRecordList extends LitElement {
   static styles = css`
     :host {
       display: grid;
-      grid-template-columns: repeat(3, max-content) 1fr;
+      /* minmax(0, max-content), not bare max-content: a bare max-content
+         track has no upper bound and refuses to shrink, so one long cell
+         (a fully-qualified hostname, say) makes the whole grid wider than
+         its container and the list bursts out of whatever card holds it.
+         The minmax floor lets the track give way when the space is not
+         there, while still sizing to content when it is. */
+      grid-template-columns: repeat(3, minmax(0, max-content)) 1fr;
       column-gap: var(--vox-space-4);
     }
   `;
@@ -184,6 +190,13 @@ export class VoxRecordListItem extends LitElement {
     .cell {
       color: var(--vox-color-text-2);
       text-decoration: none;
+      /* A grid item's automatic minimum size is its min-content width,
+         so without this a cell refuses to shrink below its own text and
+         the minmax(0, ...) track floors above cannot take effect - the
+         row bursts its container regardless. This only lets the cell
+         give way; it does not truncate anything, so text still wraps
+         unless the consumer asks for something else. */
+      min-width: 0;
     }
 
     a.cell:hover,
