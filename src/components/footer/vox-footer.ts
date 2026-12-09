@@ -35,7 +35,7 @@ export class VoxFooter extends LitElement {
       padding-top: var(--vox-space-4);
       border-top: 1px solid var(--vox-color-divider);
       font-size: 13px;
-      color: var(--vox-color-text-3);
+      color: var(--vox-color-text-2);
     }
   `;
 
