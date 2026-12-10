@@ -14,9 +14,13 @@ function add(definition: LanguageDefinition): void {
 BUILTIN_LANGUAGES.forEach(add);
 
 /**
- * Adds a language to every `<vox-code-block>` on the page, or replaces a
- * built-in one that shares an id or alias. Blocks already rendered with
- * that language re-highlight, so it's safe to call after they upgrade.
+ * Adds a language to every `<vox-code-block>` on the page. Blocks already
+ * rendered with that language re-highlight, so it's safe to call after
+ * they upgrade.
+ *
+ * It also replaces a built-in language, but only under the id and aliases
+ * the new definition lists: registering `bash` leaves `sh`, `shell` and
+ * `zsh` on the built-in grammar.
  *
  * ```js
  * import { registerLanguage } from '@openvoxproject/voxblocks';

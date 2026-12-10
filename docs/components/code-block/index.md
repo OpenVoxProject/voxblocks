@@ -144,7 +144,7 @@ Add `no-header` to drop the whole header bar — filename, language label, and c
 
 ## Adding a language
 
-A site that needs a language the library doesn't ship can register one at runtime with `registerLanguage()`. It applies to every `<vox-code-block>` on the page, including ones already rendered, and replaces a built-in language if the id or an alias matches.
+A site that needs a language the library doesn't ship can register one at runtime with `registerLanguage()`. It applies to every `<vox-code-block>` on the page, including ones already rendered. It also replaces a built-in language, but only under the id and aliases the new definition lists: registering `bash` leaves `sh`, `shell` and `zsh` on the built-in grammar.
 
 <vox-code-block language="javascript">
 import { registerLanguage } from '@openvoxproject/voxblocks';

@@ -1,4 +1,4 @@
-import { defineLanguage, HASH_COMMENT, identifierRule } from '../tokenizer.js';
+import { defineLanguage, HASH_COMMENT, skipInlineSpace } from '../tokenizer.js';
 
 // PowerShell is case-insensitive throughout, so every set below holds
 // lowercase entries and is matched against the lowercased token.
@@ -47,6 +47,11 @@ const VERBS = new Set([
   'foreach', 'where', 'sort', 'tee',
 ]);
 
+/** The character just before a match that ends at `end`, or '' at the start of the code. */
+function charBefore(text: string, code: string, end: number): string {
+  return code[end - text.length - 1] ?? '';
+}
+
 export const powershell = defineLanguage({
   id: 'powershell',
   label: 'PowerShell',
@@ -73,9 +78,23 @@ export const powershell = defineLanguage({
     },
     {
       re: /-[A-Za-z]\w*/y,
-      type: (text) => (OPERATORS.has(text.slice(1).toLowerCase()) ? 'keyword' : 'property'),
+      // A hyphen inside a word is not a parameter: openvox-agent-x64.msi, 8.11.0-rc1.
+      type: (text, code, end) => {
+        if (/[\w.]/.test(charBefore(text, code, end))) return 'plain';
+        return OPERATORS.has(text.slice(1).toLowerCase()) ? 'keyword' : 'property';
+      },
     },
     { re: /\b0x[0-9a-f]+\b|\b\d+(?:\.\d+)?(?:e[+-]?\d+)?(?:[kmgtp]b)?\b/iy, type: 'number' },
-    identifierRule(/[A-Za-z_]\w*/y, KEYWORDS, { caseInsensitive: true }),
+    {
+      re: /[A-Za-z_]\w*/y,
+      type: (text, code, end) => {
+        // After `.` or `::` a word is a member name, even one spelled like a
+        // keyword: $response.Data, $job.End, [Console]::Default.
+        const before = charBefore(text, code, end);
+        const isMember = before === '.' || (before === ':' && code[end - text.length - 2] === ':');
+        if (!isMember && KEYWORDS.has(text.toLowerCase())) return 'keyword';
+        return code[skipInlineSpace(code, end)] === '(' ? 'function' : 'plain';
+      },
+    },
   ],
 });
