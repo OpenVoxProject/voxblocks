@@ -68,6 +68,22 @@ export const Languages: Story = {
 </div>`,
 };
 
+export const PowerShell: Story = {
+  render: () => html`<div style="margin: 1rem 0;">
+  <vox-code-block language="powershell" filename="install.ps1">
+    <# Download and install the OpenVox agent #>
+    $msi = "$env:TEMP\\openvox-agent.msi"
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    Invoke-WebRequest -Uri 'https://downloads.voxpupuli.org/windows/openvox8/openvox-agent-x64.msi' -OutFile $msi
+    Start-Process msiexec.exe -ArgumentList "/qn /i \`"$msi\`"" -Wait
+
+    if ((Get-Service openvox).Status -ne 'Running') {
+      Start-Service openvox
+    }
+  </vox-code-block>
+</div>`,
+};
+
 export const LineNumbers: Story = {
   render: () => html`<div style="margin: 1rem 0;">
   <vox-code-block language="ruby" filename="lib/facter/os_release.rb" line-numbers>
