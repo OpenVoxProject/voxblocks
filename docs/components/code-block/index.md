@@ -6,7 +6,7 @@ title: "Code Block"
 
 `<vox-code-block>` is a syntax-highlighted code block with a copy button. Highlighting is built in — no Prism, highlight.js, or Shiki to set up.
 
-It recognizes `bash`/`sh`/`shell`/`zsh`, `yaml`/`yml`, `json`, `javascript`/`js`, `typescript`/`ts`, `css`, `html`/`xml`, `ruby`/`rb`, and `puppet`/`pp`. Any other (or omitted) `language` renders as plain, unhighlighted text.
+It recognizes `bash`/`sh`/`shell`/`zsh`, `powershell`/`pwsh`/`ps1`, `yaml`/`yml`, `json`, `javascript`/`js`, `typescript`/`ts`, `css`, `html`/`xml`, `ruby`/`rb`, and `puppet`/`pp`. Any other (or omitted) `language` renders as plain, unhighlighted text.
 
 <div style="margin: 1rem 0;">
   <vox-code-block language="puppet" filename="profile/base.pp">
@@ -38,6 +38,31 @@ It recognizes `bash`/`sh`/`shell`/`zsh`, `yaml`/`yml`, `json`, `javascript`/`js`
 </vox-code-block>
 
 The code is the element's default slot content, taken as plain text — escape `<` and `&` the way you would inside any `<code>` block. A shared leading indent (from formatting the HTML source itself) is stripped automatically, so the snippet renders flush left regardless of how it's indented in your markup.
+
+## PowerShell
+
+Windows instructions get the same treatment as shell ones: cmdlets, `-Parameters`, operators like `-eq`, `$variables` (including `$env:` scopes), `[Type]` literals, here-strings, and `<# block comments #>`. Keywords and operators match case-insensitively, as PowerShell does.
+
+<div style="margin: 1rem 0;">
+  <vox-code-block language="powershell" filename="install.ps1">
+    # Download and install the OpenVox agent
+    $msi = "$env:TEMP\openvox-agent.msi"
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    Invoke-WebRequest -Uri 'https://downloads.voxpupuli.org/windows/openvox8/openvox-agent-x64.msi' -OutFile $msi
+    Start-Process msiexec.exe -ArgumentList "/qn /i `"$msi`"" -Wait
+
+    if ((Get-Service openvox).Status -ne 'Running') {
+      Start-Service openvox
+    }
+  </vox-code-block>
+</div>
+
+<vox-code-block language="html">
+&lt;vox-code-block language="powershell" filename="install.ps1"&gt;
+  Invoke-WebRequest -Uri 'https://downloads.voxpupuli.org/...' -OutFile $msi
+  Start-Process msiexec.exe -ArgumentList "/qn /i `"$msi`"" -Wait
+&lt;/vox-code-block&gt;
+</vox-code-block>
 
 ## Line numbers
 
@@ -117,6 +142,32 @@ Add `no-header` to drop the whole header bar — filename, language label, and c
   </table>
 </div>
 
+## Adding a language
+
+A site that needs a language the library doesn't ship can register one at runtime with `registerLanguage()`. It applies to every `<vox-code-block>` on the page, including ones already rendered. It also replaces a built-in language, but only under the id and aliases the new definition lists: registering `bash` leaves `sh`, `shell` and `zsh` on the built-in grammar.
+
+<vox-code-block language="javascript">
+import { registerLanguage } from '@openvoxproject/voxblocks';
+
+registerLanguage({
+  id: 'ini',
+  label: 'INI',          // shown in the header
+  aliases: ['cfg'],      // other language="" values that resolve here
+  rules: [
+    { re: /[;#].*/y, type: 'comment' },
+    { re: /\[[^\]\n]*\]/y, type: 'tag' },
+    { re: /[\w.-]+(?=\s*=)/y, type: 'property' },
+  ],
+});
+</vox-code-block>
+
+Rules are tried in order at each position and the first match wins, so put specific rules before general ones. Every regex needs the sticky `y` flag. Text no rule matches stays plain. `type` is one of `comment`, `keyword`, `string`, `number`, `function`, `property`, `tag` or `plain`, or a function `(text, code, end) => type` when the type depends on context. The library exports two such helpers:
+
+- `identifierRule(re, keywords)` marks words in the `keywords` set as `keyword`, words followed by `(` as `function`, and leaves the rest plain. Pass `{ caseInsensitive: true }` as a third argument for languages like PowerShell or SQL.
+- `quotedPropertyRule(re)` marks a quoted string as `property` when a `:` follows it, as with a JSON or YAML key, and as `string` otherwise.
+
+To contribute a language to the library itself, add a file under `src/components/code-block/languages/` and list it in that folder's `index.ts`. That one definition supplies the grammar, the header label and the `CodeBlockLanguage` type entries.
+
 ## Right-to-left pages
 
 The listing always renders left-to-right, even under `dir="rtl"`, because source code reads left-to-right regardless of the surrounding language. Letting the bidi algorithm reorder leading indentation, operators and bracket pairs would make the code unreadable and, worse, misleading.
@@ -127,7 +178,7 @@ That exemption covers the code and its line-number gutter, which stays on the le
 
 | Attribute | Type | Default | Description |
 | --- | --- | --- | --- |
-| `language` | `string` | `''` | One of the recognized language ids above, or any other string to label the block without highlighting it |
+| `language` | `string` | `''` | One of the recognized language ids above (or one added with `registerLanguage()`), or any other string to label the block without highlighting it |
 | `filename` | `string` | `''` | Shown at the start of the header, e.g. `profile/base.pp` |
 | `line-numbers` | `boolean` | `false` | Adds a numbered gutter |
 | `no-copy` | `boolean` | `false` | Hides the copy-to-clipboard button |

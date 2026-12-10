@@ -1,9 +1,10 @@
 import { LitElement, html, css, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { ICON_PATHS } from '../icon/icon-paths.js';
-import { highlight, LANGUAGE_LABELS, type Token } from './languages.js';
+import { highlight, languageLabel, onLanguagesChanged } from './highlighter.js';
+import type { Token } from './tokenizer.js';
 
-export type { CodeBlockLanguage } from './languages.js';
+export type { CodeBlockLanguage } from './languages/index.js';
 
 /** Strips a shared leading indent and surrounding blank lines, so authored (and thus HTML-indented) code renders flush left. */
 function dedent(text: string): string {
@@ -29,8 +30,9 @@ function toLines(tokens: Token[]): Token[][] {
 
 /**
  * A syntax-highlighted code block with a copy button, no external
- * highlighter required. Covers shell, Puppet, YAML, JSON, Ruby, JS/TS,
- * CSS, and HTML; unrecognized languages render as plain text.
+ * highlighter required. Covers shell, PowerShell, Puppet, YAML, JSON,
+ * Ruby, JS/TS, CSS, and HTML (more via `registerLanguage()`);
+ * unrecognized languages render as plain text.
  *
  * @slot - The code, as plain text (escape `<` and `&` as you would in
  * any HTML source, e.g. inside a `<code>` child).
@@ -65,6 +67,7 @@ export class VoxCodeBlock extends LitElement {
   @state() private _copied = false;
 
   private _copyResetTimer?: ReturnType<typeof setTimeout>;
+  private _unsubscribeLanguages?: () => void;
 
   static styles = css`
     :host {
@@ -237,9 +240,16 @@ export class VoxCodeBlock extends LitElement {
     }
   `;
 
+  connectedCallback() {
+    super.connectedCallback();
+    // Re-highlight if a language is registered after this block rendered.
+    this._unsubscribeLanguages = onLanguagesChanged(() => this.requestUpdate());
+  }
+
   disconnectedCallback() {
     super.disconnectedCallback();
     clearTimeout(this._copyResetTimer);
+    this._unsubscribeLanguages?.();
   }
 
   private _handleSlotChange(event: Event) {
@@ -272,7 +282,7 @@ export class VoxCodeBlock extends LitElement {
   }
 
   render() {
-    const label = LANGUAGE_LABELS[this.language] ?? this.language;
+    const label = languageLabel(this.language);
     const lines = toLines(highlight(this._code, this.language));
 
     return html`
