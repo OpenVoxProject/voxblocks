@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import type { PropertyValues } from 'lit';
 import { isRtl } from '../../internal/direction.js';
 
 /**
@@ -42,12 +43,34 @@ export class VoxTabs extends LitElement {
 
   private sync() {
     const tabs = this.tabs;
+    const panels = this.panels;
     if (tabs.length > 0 && !tabs.some((t) => t.selected)) {
       tabs[0].selected = true;
     }
     const selected = tabs.find((t) => t.selected);
-    this.panels.forEach((panel) => {
+    panels.forEach((panel) => {
       panel.active = panel.name === selected?.panel;
+    });
+
+    // The roles and ids live on the hosts, which share one tree, so these
+    // references resolve; ids inside each shadow root would not.
+    tabs.forEach((tab) => {
+      tab.ensureId();
+      const panel = panels.find((p) => p.name === tab.panel);
+      if (panel) {
+        panel.ensureId();
+        tab.setAttribute('aria-controls', panel.id);
+      } else {
+        tab.removeAttribute('aria-controls');
+      }
+    });
+    panels.forEach((panel) => {
+      const tab = tabs.find((t) => t.panel === panel.name);
+      if (tab) {
+        panel.setAttribute('aria-labelledby', tab.id);
+      } else {
+        panel.removeAttribute('aria-labelledby');
+      }
     });
   }
 
@@ -106,7 +129,17 @@ export class VoxTabs extends LitElement {
 }
 
 /**
- * A tab button; `panel` names the `<vox-tab-panel>` it controls.
+ * Gives a host a page-unique id unless it already has one. Ids must be
+ * unique across the page, not just within one tab group.
+ */
+let nextId = 0;
+function ensureHostId(host: HTMLElement, prefix: string) {
+  if (!host.id) host.id = `${prefix}-${nextId++}`;
+}
+
+/**
+ * A tab; `panel` names the `<vox-tab-panel>` it controls. The host itself
+ * carries `role="tab"`, so `<vox-tabs>` can point it at its panel by id.
  *
  * @slot - Tab label.
  */
@@ -119,9 +152,18 @@ export class VoxTab extends LitElement {
     :host {
       display: block;
       font-family: var(--vox-font-family-base);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    :host(:focus-visible) {
+      outline: 2px solid var(--vox-color-brand-1);
+      outline-offset: -2px;
+      border-radius: var(--vox-radius-sm);
     }
 
     .tab {
+      display: block;
       padding: var(--vox-space-2) var(--vox-space-4);
       margin-bottom: -1px;
       background: none;
@@ -131,18 +173,11 @@ export class VoxTab extends LitElement {
       font-family: inherit;
       font-size: 14px;
       font-weight: 600;
-      cursor: pointer;
       transition: color var(--vox-transition-fast);
     }
 
-    .tab:hover {
+    :host(:hover) .tab {
       color: var(--vox-color-text-1);
-    }
-
-    .tab:focus-visible {
-      outline: 2px solid var(--vox-color-brand-1);
-      outline-offset: -2px;
-      border-radius: var(--vox-radius-sm);
     }
 
     :host([selected]) .tab {
@@ -151,6 +186,28 @@ export class VoxTab extends LitElement {
     }
   `;
 
+  constructor() {
+    super();
+    this.addEventListener('click', () => this.select());
+    this.addEventListener('keydown', (event: KeyboardEvent) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        this.select();
+      }
+    });
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    this.setAttribute('role', 'tab');
+    this.ensureId();
+  }
+
+  /** @internal */
+  ensureId() {
+    ensureHostId(this, 'vox-tab');
+  }
+
   select() {
     this.dispatchEvent(
       new CustomEvent('vox-tab-select', { bubbles: true, composed: true }),
@@ -158,28 +215,24 @@ export class VoxTab extends LitElement {
   }
 
   focusTab() {
-    this.renderRoot.querySelector<HTMLElement>('.tab')?.focus();
+    this.focus();
+  }
+
+  protected willUpdate(changed: PropertyValues<this>) {
+    if (changed.has('selected')) {
+      this.setAttribute('aria-selected', this.selected ? 'true' : 'false');
+      this.tabIndex = this.selected ? 0 : -1;
+    }
   }
 
   render() {
-    return html`
-      <button
-        id="tab-${this.panel}"
-        class="tab"
-        role="tab"
-        aria-selected=${this.selected ? 'true' : 'false'}
-        aria-controls="panel-${this.panel}"
-        tabindex=${this.selected ? '0' : '-1'}
-        @click=${this.select}
-      >
-        <slot></slot>
-      </button>
-    `;
+    return html`<span class="tab"><slot></slot></span>`;
   }
 }
 
 /**
- * Content shown when the matching `<vox-tab>` is selected.
+ * Content shown when the matching `<vox-tab>` is selected. The host itself
+ * carries `role="tabpanel"`, so `<vox-tabs>` can name it by its tab's id.
  *
  * @slot - Panel content.
  */
@@ -202,24 +255,27 @@ export class VoxTabPanel extends LitElement {
       display: block;
     }
 
-    div:focus-visible {
+    :host(:focus-visible) {
       outline: 2px solid var(--vox-color-brand-1);
       outline-offset: 2px;
       border-radius: var(--vox-radius-sm);
     }
   `;
 
+  connectedCallback() {
+    super.connectedCallback();
+    this.setAttribute('role', 'tabpanel');
+    if (!this.hasAttribute('tabindex')) this.tabIndex = 0;
+    this.ensureId();
+  }
+
+  /** @internal */
+  ensureId() {
+    ensureHostId(this, 'vox-tab-panel');
+  }
+
   render() {
-    return html`
-      <div
-        id="panel-${this.name}"
-        role="tabpanel"
-        aria-labelledby="tab-${this.name}"
-        tabindex="0"
-      >
-        <slot></slot>
-      </div>
-    `;
+    return html`<slot></slot>`;
   }
 }
 
